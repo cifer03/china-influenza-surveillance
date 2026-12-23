@@ -4,7 +4,7 @@ Analysis code for *Influenza notifications and laboratory surveillance in China:
 
 This repository compares national notifications with WHO FluNet and Chinese National Influenza Center (CNIC) laboratory series. It separates peak timing from changes in counts, testing volume and matched test positivity.
 
-**Release scope.** This is a code-only release. Reproducing the estimates requires the study's 15 curated CSV inputs. No surveillance records, manuscript files, reviewer correspondence or generated figures are distributed here. The checksums identify the exact inputs. The scripts do not download data or use account credentials.
+**Reproducibility.** This repository contains the analysis and plotting code. Reproduction requires 15 curated CSV files described in [INPUTS.md](INPUTS.md). The runner verifies each file against [inputs.sha256](inputs.sha256).
 
 ## Quick start
 
@@ -43,7 +43,7 @@ Supply a directory containing the 15 CSVs, its parent if they are under `data/`,
 | `src/verify.py` | Seasonal ranks, historical correlations and selected numerical regression tests | seasonal_ranks, historical_r |
 | `src/draw.py` | Four main and six supplementary figures | PDF and PNG files, combined PDF |
 
-CSV outputs are written under `results/data/`, alongside working copies of the inputs. Individual figures are in `results/figures/`. The combined figure file is `results/OneHealth_Figures_v27.pdf`. Keep the output directory outside version control.
+CSV outputs are written under `results/data/`, alongside working copies of the inputs. Individual figures are in `results/figures/`. The combined PDF is saved in the root of the output directory. Keep the output directory outside version control.
 
 ## Interpretation and reproducibility
 
@@ -51,7 +51,7 @@ CSV outputs are written under `results/data/`, alongside working copies of the i
 - The primary month assignment uses Thursday. Monday is a sensitivity analysis. Missing weeks remain missing. The original FluNet extract and a later extract are distinguished in the panel.
 - Pooled CNIC positivity uses positive and tested specimens from the same reporting tables. FluNet processed specimens and chart-derived positive counts have different denominator limitations.
 - Each resampling block length uses 4,000 replicates. The seed is 20260916. The script order, model order and random draws are preserved from the frozen analysis.
-- The scripts start with curated data and chart measurements. They do not re-extract historical documents, refit archived forecasts or regenerate Word files. Additional diagnostic files are retained for reproducibility. The plotting code contains study-specific labels, axes and annotations. Recheck these if adapting the code to other periods.
-- The frozen analysis corresponds to data release v22, figure layout v27 and integrated manuscript v54. Cite the exact commit used when reporting a reproduction.
+- The analysis starts from curated surveillance data, chart measurements and archived forecasts. Figure labels, axes and annotations reflect the study periods.
+- To document a reproduction, record the Git commit (`git rev-parse HEAD`) and retain the input checksums and software versions from that commit.
 
 Run `python -m unittest discover -s tests -v` for small mathematical and input-validation tests without surveillance data.

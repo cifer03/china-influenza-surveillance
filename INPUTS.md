@@ -28,4 +28,4 @@ Use the exact CSVs identified in `inputs.sha256`. The runner accepts the authors
 - The original 17 September 2026 FluNet snapshot uses `Sep_INF_ALL` and `Sep_SPEC_PROCESSED_NB` in the harmonised series. The 2026 W36 observation cutoff and the 2026 W50 retrospective chart release refer to different dates.
 - Figures use a fixed snapshot. Source totals are retained when reported components disagree. Negative regional residuals are marked by a dagger in the composition figure.
 - Statistical checks in the code include expected values. These checks compare recomputed results against the frozen release. The two archived comparison files do not replace the estimation steps.
-- For a reproducibility request, specify the 15-file v22 input set and the Git commit. Preserve the original CSV bytes. The results directory contains copies of the input files, including derived source fields.
+- For a reproducibility request, include the Git commit and its `inputs.sha256` manifest. Preserve the original CSV bytes. The results directory contains copies of the input files, including derived source fields.

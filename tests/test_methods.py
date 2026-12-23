@@ -6,10 +6,26 @@ import tempfile
 import unittest
 from pathlib import Path
 import numpy as np
+import pandas as pd
+from src.peaks import build
 from src.boot import fit, harmonic
 
 
 class Methods(unittest.TestCase):
+    def test_peak_week_assignment(self):
+        # ISO week 2020-W27 spans June and July.
+        frame = pd.DataFrame({
+            "week": range(202024, 202031), "region": "North",
+            "tested": 100, "positive": 10, "H1": 10, "H3": 0,
+            "B": 0, "residual": 0,
+        })
+        args = (frame, 3, 10, 5, [6, 7, 8], 7, [], "test")
+        _, thursday = build(*args)
+        _, monday = build(*args, day=0)
+        self.assertEqual(thursday.loc[3, "block"], 2020)
+        self.assertEqual(monday.loc[3, "block"], 2019)
+        pd.testing.assert_frame_equal(thursday, build(*args, day=3)[1])
+
     def test_harmonics(self):
         design = harmonic(36)
         self.assertEqual(design.shape, (36, 6))
