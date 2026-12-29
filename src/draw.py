@@ -1,5 +1,6 @@
 from pathlib import Path
 import os, numpy as np, pandas as pd, matplotlib.pyplot as plt
+from matplotlib.transforms import Bbox
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Rectangle, Patch
 from matplotlib.lines import Line2D
@@ -7,7 +8,7 @@ from matplotlib.colors import LinearSegmentedColormap
 
 out = Path("figures")
 out.mkdir(exist_ok=True)
-book = PdfPages("OneHealth_Figures_v27.pdf")
+book = PdfPages("OneHealth_Figures.pdf")
 ink = "#172f43"
 sl = "#496175"
 red = "#ba442b"
@@ -40,30 +41,29 @@ plt.rcParams.update(
 )
 
 
-def fig(n, title, h=6):
+def fig(n, h):
     global f, key
     key = "Fig" + n
     f = plt.figure(figsize=(7.48, h))
-    f.text(0.035, 1 - 0.22 / h, n, color=green, weight="bold", size=12)
-    f.text(0.115, 1 - 0.22 / h, title, weight="bold", size=11.4)
-    f.add_artist(
-        Line2D(
-            [0.035, 0.97],
-            [1 - 0.31 / h] * 2,
-            transform=f.transFigure,
-            color=grid,
-            lw=0.8,
-        )
-    )
 
 
-def save(note):
-    f.text(
-        0.035, 0.095 / f.get_figheight(), note, fontsize=7.3, color=sl, linespacing=1.35
+# Panel boundaries in points from the top of the original plotting canvas.
+# Overall titles and explanatory notes are supplied in separate captions.
+PANEL_BOTTOM = {
+    "Fig1": 424, "Fig2": 461, "Fig3": 434, "Fig4": 438,
+    "FigS1": 365, "FigS2": 383, "FigS3": 579, "FigS4": 493,
+    "FigS5": 501, "FigS6": 466,
+}
+
+
+def save():
+    h = f.get_figheight()
+    bounds = Bbox.from_extents(
+        0, h - PANEL_BOTTOM[key] / 72, f.get_figwidth(), h - 26 / 72
     )
-    f.savefig(out / (key + ".pdf"))
-    f.savefig(out / (key + ".png"), dpi=350)
-    book.savefig(f)
+    f.savefig(out / (key + ".pdf"), bbox_inches=bounds)
+    f.savefig(out / (key + ".png"), dpi=350, bbox_inches=bounds)
+    book.savefig(f, bbox_inches=bounds)
     plt.close(f)
 
 
@@ -120,7 +120,7 @@ assert (
     and s.loc[2018, C] == 55419
     and s.loc[2018, T] == 315462
 )
-fig("1", "National influenza surveillance in China, January 2014 to June 2026", 6.3)
+fig("1", 6.3)
 legend(
     ["Notifications", "WHO FluNet", "CNIC weekly tables"],
     [red, blue, green],
@@ -159,10 +159,8 @@ for i, (title, fields, colors, k) in enumerate(
             a.text(
                 h, 7.05, pd.Timestamp(m.month[h]).strftime("%b %y"), size=7, ha="center"
             )
-save(
-    "Blue and orange shading mark the reference and recent seasons. Dotted lines mark the three shared national peak months.\nGrey shows incomplete FluNet months for the indicated field. CNIC counts remain visible. ISO weeks are assigned by Thursday."
-)
-fig("2", "Influenza counts by reference period and surveillance source", 6.9)
+save()
+fig("2", 6.9)
 f.text(
     0.04,
     0.896,
@@ -273,10 +271,8 @@ for j in [13, 14, 15]:
         color=green,
         size=7.3,
     )
-save(
-    "A compares mean seasonal counts for 2023/24–2025/26 with each historical mean. B–D show ratios relative to 2014/15.\nB has a wider vertical scale than C and D. E uses seasonal estimates read from later CNIC charts divided by the sum of weekly\ncounts for the same season. Chart readings are approximate. Dotted lines mark a ratio of 1."
-)
-fig("3", "Which season ranked highest by each surveillance measure?", 6.45)
+save()
+fig("3", 6.45)
 a1 = [
     "A   Influenza notifications",
     "B   Positive specimens",
@@ -345,10 +341,8 @@ for y, c, name, k, h, desc in [
         ],
     ):
         f.text(x, y, lab, color=c, weight="bold", size=7.35)
-save(
-    "Bold bar labels mark each series maximum. Changes compare 2025/26 with 2023/24. CNIC positivity uses matched seasonal\ncounts. FluNet positive and processed specimens use different week definitions, so no positivity is calculated."
-)
-fig("4", "Regional influenza activity and differences in peak timing", 6.6)
+save()
+fig("4", 6.6)
 u = m.tail(36).reset_index(drop=True)
 for i, (k, title) in enumerate(
     [
@@ -428,10 +422,8 @@ f.text(
     weight="bold",
     size=8.1,
 )
-save(
-    "D compares peak weeks of three-week pooled positivity (south minus north). In 2012/13, the southern summer peak preceded\nthe northern winter peak by 25 weeks. In 2021/22 it followed by 25 weeks. These differences do not measure transmission time.\nColoured squares mark summer–winter pairs in the south (S) or north (N). Grey indicates no pair. Totals appear below."
-)
-fig("S1", "Data sources and scope of each comparison", 5.55)
+save()
+fig("S1", 5.55)
 
 
 def box(x, y, w, h, c, title, lines):
@@ -490,12 +482,10 @@ box(
     0.425,
     red,
     "B   Seven diseases, analysed separately",
-    "National notifications only\nInfluenza, pertussis, scarlet fever, mumps,\nmeasles, rubella and pulmonary tuberculosis\n\nCalendar years 2023–2025 versus 2014–2019\nAnnual reports and monthly sums analysed\nseparately for each disease\nMonthly shares and January–June comparisons",
+    "National notifications only\nInfluenza, pertussis, scarlet fever, mumps,\nmeasles, rubella and pulmonary tuberculosis\n\nCalendar years 2023–2025 versus 2014–2019\nAnnual reports and monthly sums analysed\nseparately for each disease\nMonthly shares and January–June comparisons\n\nForecast errors by disease, 2017–2019 (Table S14)",
 )
-save(
-    "The influenza comparison uses July–June seasons. Only CNIC supplied matched counts for pooled positivity.\nFluNet coverage refers to the original extract. Record counts include weeks with incomplete fields."
-)
-fig("S2", "Monthly influenza profiles and peak months", 5.75)
+save()
+fig("S2", 5.75)
 legend(
     ["Notifications", "FluNet positive", "CNIC positive"],
     [red, blue, green],
@@ -548,10 +538,8 @@ for (i, j), cell in tab.get_celld().items():
     cell.set_edgecolor("white")
     cell.set_facecolor(ink if not i else sand if (i, j) == (5, 3) else "#eef4f7")
     cell.get_text().set_color("white" if not i else ink)
-save(
-    "Each curve is divided by its own seasonal maximum. Shading marks the shared national peak month and the earlier northern peak.\nSpearman correlations compare monthly notifications and FluNet positives within each season (12 months)."
-)
-fig("S3", "Count ratios across all 38 sensitivity comparisons", 8.65)
+save()
+fig("S3", 8.65)
 
 
 def mat(d, y, h, title, labels0):
@@ -611,10 +599,8 @@ mat(
 )
 w = rd("windows17").iloc[[j for i in range(4) for j in (i, i + 4)]]
 mat(w, 0.095, 0.165, "B   Four start months × two week assignments", list(w.start))
-save(
-    "Darker cells indicate larger recent-to-reference mean ratios on a common log scale. + denotes positives. Processed refers to\nFluNet and tested to CNIC. In B, four reference years and three recent years shift together as specified in Table S6. The two\nCNIC columns in B are calculated from the frozen window data. Thu and Mon assign the ISO week to the indicated weekday."
-)
-fig("S4", "Influenza types, subtypes and B lineages by season", 7.65)
+save()
+fig("S4", 7.65)
 w = rd("WHO").set_index("ISOYW")
 t = rd("panel").set_index("week_id")
 w = w.loc[t[t.season.isin([2014, 2015, 2016, 2017, 2018, 2023, 2024, 2025])].index]
@@ -676,9 +662,7 @@ for j, reg in enumerate(["South", "North"]):
         ["B   CNIC, southern China (%)", "C   CNIC, northern China (%)"][j],
         not j,
     )
-save(
-    "H1pdm = A(H1N1)pdm09. B un. = B total minus assigned lineages. Other = positives minus H3N2, H1pdm and all B.\n† Southern China, 2021/22 (2021 W40). The English table lists 352 B vs 351 positives. Lineage entries sum to 351 (348 + 3).\n† Southern China, 2024/25 (2024 W30). H1pdm, H3N2 and B sum to 500 vs 498 positives. Both source totals are retained.\nNegative residuals are marked †. Shares use all positives. Lines separate the three recent seasons."
-)
+save()
 n = rd("national_monthly")
 names = [
     "Influenza",
@@ -689,7 +673,7 @@ names = [
     "Rubella",
     "Pulmonary tuberculosis",
 ]
-fig("S5", "Monthly notifications by disease, January 2006 to June 2026", 7.4)
+fig("S5", 7.4)
 for j, (k, name) in enumerate(zip(n.disease.unique(), names)):
     a = ax(
         [0.057 + 0.317 * (j % 3), 0.658 - 0.273 * (j // 3), 0.257, 0.206], name, False
@@ -710,10 +694,8 @@ bar.set_ticks(
     labels=["0", "10", "100", "1k", "10k", "100k", "1M", "10M"],
 )
 ca.set_title("Monthly cases", loc="left", pad=9)
-save(
-    "Darker colours indicate more cases on a common log₁₀(count + 1) scale. Orange lines bracket 2014–2019.\nWhite cells after June 2026 fall outside follow-up. Each row runs from January to December."
-)
-fig("S6", "Distribution of annual notifications across months", 6.8)
+save()
+fig("S6", 6.8)
 legend(
     ["2014–2019 mean", "2023", "2024", "2025"],
     [ink, blue, gold, green],
@@ -733,15 +715,5 @@ for j, (k, name) in enumerate(zip(n.disease.unique(), names)):
     a.set_xticks(range(12), list("JFMAMJJASOND"), size=7)
     a.set_ylim(bottom=0)
     a.set_ylabel("%", rotation=0, labelpad=7)
-f.text(
-    0.57,
-    0.175,
-    "Each disease has its own vertical scale.\nThe reference gives equal weight to each\ncalendar year from 2014 through 2019.",
-    size=8.6,
-    va="center",
-    linespacing=1.6,
-)
-save(
-    "Shares use the sum of monthly cases within each calendar year. The six-year mean is calculated after normalising each year."
-)
+save()
 book.close()
