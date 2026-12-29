@@ -148,7 +148,7 @@ for i, (title, fields, colors, k) in enumerate(
     for h, b, c in [(5.5, 65.5, pale), (113.5, 149.5, sand)]:
         a.axvspan(h, b, color=c, zorder=-2)
     for h in peaks:
-        a.axvline(h, lw=0.7, color=sl, ls=":", zorder=0)
+        a.axvline(h, ymax=0.855 if not i else 1, lw=0.7, color=sl, ls=":", zorder=0)
     a.set(xlim=(-0.5, 149.5), ylim=(0, m[fields].max().max() / k * 1.21))
     a.set_xticks(
         np.arange(0, 150, 12), [str(y) for y in range(2014, 2027)] if i == 2 else []
@@ -157,7 +157,7 @@ for i, (title, fields, colors, k) in enumerate(
         a.text(35, 6.65, "Five reference seasons", ha="center", color=blue)
         for h in peaks:
             a.text(
-                h, 7.05, pd.Timestamp(m.month[h]).strftime("%b %y"), size=7, ha="center"
+                h, 7.25, pd.Timestamp(m.month[h]).strftime("%b %y"), size=7, ha="center"
             )
 save()
 fig("2", 6.9)
@@ -503,10 +503,12 @@ for i, (yr, t) in enumerate(u.groupby("season")):
     for k, c, ls in zip(ids, [red, blue, green], ["-", "--", ":"]):
         a.plot(range(12), t[k] / t[k].max(), color=c, lw=1.55, ls=ls)
     a.set(ylim=(0, 1.06), yticks=[0, 0.5, 1])
+    if i:
+        a.tick_params(axis="y", labelleft=False)
     a.set_xticks([0, 3, 6, 9, 11], ["Jul", "Oct", "Jan", "Apr", "Jun"], size=7)
     a.text(
-        0.99,
-        1.105,
+        0.94,
+        1.068,
         "Spearman ρ = %.3f" % t[N].corr(t[F], method="spearman"),
         transform=a.transAxes,
         size=7.6,
